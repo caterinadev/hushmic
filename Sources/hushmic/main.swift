@@ -9,9 +9,15 @@ final class Hush {
     private let config: Config
     private var hushed = false
     private var releasedAt: Date?
-    private var pausedByUs: [MusicPlayer] = []
+    private var pausedByUs: [MediaSource] = []
+    private let sources: [MediaSource]
 
-    init(config: Config) { self.config = config }
+    init(config: Config) {
+        self.config = config
+        var sources: [MediaSource] = [MusicPlayer.spotify, MusicPlayer.appleMusic]
+        if config.chrome { sources.append(ChromeTabs()) }
+        self.sources = sources
+    }
 
     func start() {
         Log.info("hushmic \(version) escuchando. Triggers: \(config.triggers.joined(separator: ", "))")
@@ -30,10 +36,9 @@ final class Hush {
             releasedAt = nil
             guard !hushed else { return }
             hushed = true
-            pausedByUs = MusicPlayer.all.filter { $0.isPlaying }
-            pausedByUs.forEach { $0.pause() }
+            pausedByUs = sources.filter { $0.pauseIfPlaying() }
             let who = triggering.map { $0.bundleID ?? $0.name }.joined(separator: ", ")
-            let what = pausedByUs.isEmpty ? "nada sonando" : "pausado: " + pausedByUs.map(\.name).joined(separator: ", ")
+            let what = pausedByUs.isEmpty ? "nada sonando" : "pausado: " + pausedByUs.map { $0.name }.joined(separator: ", ")
             Log.info("Micro activo (\(who)) → \(what)")
             return
         }
@@ -46,8 +51,8 @@ final class Hush {
         }
         guard now.timeIntervalSince(released) >= config.resumeDelay else { return }
 
-        pausedByUs.forEach { $0.play() }
-        let what = pausedByUs.isEmpty ? "nada que reanudar" : "reanudado: " + pausedByUs.map(\.name).joined(separator: ", ")
+        pausedByUs.forEach { $0.resume() }
+        let what = pausedByUs.isEmpty ? "nada que reanudar" : "reanudado: " + pausedByUs.map { $0.name }.joined(separator: ", ")
         Log.info("Micro libre → \(what)")
         pausedByUs = []
         hushed = false

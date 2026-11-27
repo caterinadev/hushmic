@@ -9,6 +9,8 @@ struct Config: Codable {
     var resumeDelay: Double = 2.5
     /// Cada cuántos segundos se comprueba el micro.
     var pollInterval: Double = 0.25
+    /// Pausar también vídeos/audios en pestañas de Google Chrome.
+    var chrome: Bool = true
 
     static let url = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent(".config/hushmic/config.json")
@@ -31,6 +33,7 @@ struct Config: Codable {
         triggers = try c.decodeIfPresent([String].self, forKey: .triggers) ?? d.triggers
         resumeDelay = try c.decodeIfPresent(Double.self, forKey: .resumeDelay) ?? d.resumeDelay
         pollInterval = try c.decodeIfPresent(Double.self, forKey: .pollInterval) ?? d.pollInterval
+        chrome = try c.decodeIfPresent(Bool.self, forKey: .chrome) ?? d.chrome
     }
 }
 

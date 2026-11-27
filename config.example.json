@@ -1,5 +1,6 @@
 {
   "triggers": ["openwhispr", "claude"],
   "resumeDelay": 2.5,
-  "pollInterval": 0.25
+  "pollInterval": 0.25,
+  "chrome": true
 }
