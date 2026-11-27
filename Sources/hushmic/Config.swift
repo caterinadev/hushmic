@@ -6,7 +6,7 @@ struct Config: Codable {
     /// bundle ID del proceso que usa el micro y de sus procesos padre.
     var triggers: [String] = ["openwhispr", "claude"]
     /// Segundos sin micro antes de reanudar la música.
-    var resumeDelay: Double = 1.0
+    var resumeDelay: Double = 2.5
     /// Cada cuántos segundos se comprueba el micro.
     var pollInterval: Double = 0.25
 
