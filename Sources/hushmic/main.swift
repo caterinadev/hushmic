@@ -15,8 +15,9 @@ final class Hush {
 
     func start() {
         Log.info("hushmic \(version) escuchando. Triggers: \(config.triggers.joined(separator: ", "))")
-        let timer = Timer(timeInterval: config.pollInterval, repeats: true) { [weak self] _ in
-            self?.tick()
+        // Referencia fuerte a propósito: el proceso vive mientras vive el vigilante.
+        let timer = Timer(timeInterval: config.pollInterval, repeats: true) { _ in
+            self.tick()
         }
         RunLoop.main.add(timer, forMode: .common)
         RunLoop.main.run()
